@@ -61,6 +61,8 @@
   when: 
       - next_partition_high_value != 'none'
       - next_partition_high_value > '2015-01-01'
+  vars:
+    ansible_aws_ssm_timeout: 1800
 
 - name: Log Exchange Partition Statistics
   debug:
