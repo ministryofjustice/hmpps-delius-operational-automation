@@ -41,12 +41,15 @@
         export JAVA_HOME=$ORACLE_HOME/jdk/jre
         {{ emcli }} modify_threshold -target_name={{ item.0.target_name }} -target_type={{ item.1.target_type }} \
               -input_file="FILE:{{ stage }}/oem_threshold.txt"
-        # There appears to be an undocumented bug unsetting thresholds using EMCLI input files.
+        # There appears to be an undocumented bug unsetting STRING thresholds using EMCLI input files.
         # Although the documentation suggests using " " to unset the threshold, this appears to
         # instead result in the literal value of " " being used.  As a workaround we can
         # unset the threshold by specifying the thresholds directly as a command line parameter instead of
         # using the input file (any sections of the input file with " " for the warning threshold will have
         # been skipped in the above step.)
+        #
+        # The above applies to STRING thresholds only - for NUMERIC thresholds just leave the warning value blank
+        #
         # (We currently do not handle metrics with defined key columns)
         while IFS= read -r line; do
             case "$line" in
