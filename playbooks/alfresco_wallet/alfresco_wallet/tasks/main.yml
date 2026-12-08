@@ -47,17 +47,10 @@
         ALFRESCO_URL: "{{ alfresco_public_url | trim }}"
       when: alfresco_public_url | trim !=  ( getalfrescourl.stdout | default('NOT CONFIGURED') )
 
-    - name: Get Previous Alfresco Host
-      set_fact:
-        prev_alfresco_host: "{{ getalfrescourl.stdout_lines[0] | default('NOT CONFIGURED') | regex_replace('https://(.*?)/.*$','\\1') }}"
-
     - name: Remove Access Control Entries for all Alfresco Hosts
       script: remove_host_ace.sh
       environment:
-        PREV_ALFRESCO_HOST: "{{ prev_alfresco_host }}"
-      when:
-        - prev_alfresco_host != 'NOT CONFIGURED'
-        - prev_alfresco_host != alfresco_host
+        ALFRESCO_HOST: "{{ alfresco_host }}"
 
     - name: Create Access Control Entry for the Alfresco Host
       script: create_host_ace.sh

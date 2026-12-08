@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-#  Remove ACEs for the previous Alfresco Host
+#  Remove ACEs for all Alfresco hosts to ensure there is no connection left for any host
 #  If the last ACE is removed for this host then the ACL will automatically drop
 #
 . ~oracle/.bash_profile
@@ -16,7 +16,8 @@ WHENEVER SQLERROR EXIT FAILURE
 BEGIN
   FOR x IN (SELECT host,lower_port,upper_port,principal,privilege
             FROM   dba_host_aces
-            WHERE  host like '%alfresco%')
+            WHERE  host like '%alfresco%'
+            AND    host != '${ALFRESCO_HOST}')
   LOOP
       DBMS_NETWORK_ACL_ADMIN.remove_host_ace (
         host             => x.host,
