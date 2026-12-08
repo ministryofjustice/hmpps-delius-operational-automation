@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-#  Remove ACEs for all Alfresco hosts to ensure there is no connection left for any host
+#  Remove ACEs for all Alfresco hosts except for the current one (if it exists)
 #  If the last ACE is removed for this host then the ACL will automatically drop
 #
 . ~oracle/.bash_profile
