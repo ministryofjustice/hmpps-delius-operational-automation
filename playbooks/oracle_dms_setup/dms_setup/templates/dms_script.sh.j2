@@ -24,9 +24,8 @@ then
         PROCEDURE check_db_link_functional IS
             l_db_info     VARCHAR2(1);
         BEGIN
-            SELECT *
-            INTO l_db_info
-            FROM dual@awsdms_dblink;
+            EXECUTE IMMEDIATE 'SELECT * FROM dual@awsdms_dblink'
+            INTO l_db_info;
         EXCEPTION WHEN OTHERS THEN
             EXECUTE IMMEDIATE 'DROP DATABASE LINK awsdms_dblink';
             DBMS_OUTPUT.PUT_LINE('DROPPEDDBLINK');
