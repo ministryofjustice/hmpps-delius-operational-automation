@@ -34,7 +34,7 @@ then
 
     BEGIN
 
-        SELECT db_link
+        SELECT MAX(db_link)
         INTO l_db_link
         FROM user_db_links
         WHERE db_link = 'AWSDMS_DBLINK';
