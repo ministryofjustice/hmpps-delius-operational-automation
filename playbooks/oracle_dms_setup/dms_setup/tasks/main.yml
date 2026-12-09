@@ -18,8 +18,7 @@
 
 - name: Set Secret Manager Name
   set_fact:
-    secret_name: "{{ ( {{ environment_name }}-oracle-db-application-passwords ) if read_host is search('delius_core') 
-                     else {{ environment_name }}-oracle-mis-db-application-passwords }}"
+    secret_name: "{{ (environment_name ~ '-oracle-db-application-passwords') if read_host is search('delius_core') else (environment_name ~ '-oracle-mis-db-application-passwords') }}"
 
 - block:
     # If we are reading from a standby database then ADG must be enabled
