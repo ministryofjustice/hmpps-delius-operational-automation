@@ -82,9 +82,8 @@ objects:
 
 system_privileges:
   - name: CREATE SESSION
-  - name: SELECT ANY TRANSACTION
-  - name: SELECT ANY TABLE
-  - name: EXEMPT ACCESS POLICY
+  - name: CREATE TABLE
+  - name: ALTER DATABASE LINK
 
 dms_tables:
   - name: INDX_MGMT_ETL_CONTROL_LOG

@@ -63,9 +63,6 @@
   changed_when: false
   delegate_to: "{{ delius_primary_host }}"
 
-- debug:
-    var: check_db_link
-
 - name: Create Database Link to the Primary Database
   ansible.builtin.command: >
     /u02/stage/dms_script.sh
