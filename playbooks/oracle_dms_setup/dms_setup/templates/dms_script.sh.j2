@@ -4,6 +4,9 @@
 
 DMS_PASSWORD=$(aws secretsmanager get-secret-value --secret-id {{ secret_name }} --region {{ region }} --query SecretString --output text| jq -r .{{ dms_user }})
 
+
+echo "Connecting as {{ dms_user }}/${DMS_PASSWORD} to run ${STEP}"
+
 if [ "${STEP}" == "CHECKDBLINK" ]
 then
     sqlplus -s /nolog << EOF
