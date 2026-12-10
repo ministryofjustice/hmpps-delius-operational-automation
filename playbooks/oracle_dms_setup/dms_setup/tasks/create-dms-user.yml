@@ -6,8 +6,8 @@
     export PATH=$PATH:/usr/local/bin
     aws secretsmanager get-secret-value --secret-id {{ secret_name }} --region {{ region }} --query SecretString --output text| jq -r .{{ dms_user }}
   changed_when: false
-  register: "dms_password"
-  #no_log: true
+  register: dms_password
+  no_log: true
 
 - name: Copy object and system privilege template to primary
   template:
