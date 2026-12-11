@@ -240,14 +240,14 @@
     {
         "TargetEnvironment": "delius-core-training",
         "TargetHost": "delius_primarydb",
-        "CronSchedule": "30 11 * * 1,2,4,5",
+        "CronSchedule": "45 11 * * 1,2,4,5",
         "Period": "daily",
         "Comment": "Specify backup times using Europe/London timezone (not UTC). DST will be automatically handled."
     },
     {
         "TargetEnvironment": "delius-core-training",
         "TargetHost": "delius_primarydb",
-        "CronSchedule": "30 11 * * 3",
+        "CronSchedule": "45 11 * * 3",
         "Period": "weekly",
         "Comment": "Specify backup times using Europe/London timezone (not UTC). DST will be automatically handled."
     }
