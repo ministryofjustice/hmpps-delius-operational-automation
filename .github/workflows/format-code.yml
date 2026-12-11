@@ -45,6 +45,18 @@ jobs:
       #       }
       #     '
 
+      - name: Diagnose GitHub GraphQL permissions
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "===== Checking GraphQL permissions ====="
+
+          curl -s -X POST \
+            -H "Authorization: bearer $GITHUB_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d '{"query":"query { viewer { login } repository(owner: \"ministryofjustice\", name: \"hmpps-delius-operational-automation\") { name viewerPermission } }"}' \
+            https://api.github.com/graphql | jq .
+
       # - name: Check GitHub write access
       #   env:
       #     GH_TOKEN: ${{ github.token }}
