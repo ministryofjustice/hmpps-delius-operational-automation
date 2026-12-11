@@ -3,17 +3,10 @@ on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
 
-permissions:
-  contents: write
-  security-events: write  # needed for SARIF uploa
-  pull-requests: write
+permissions: write-all
   
 jobs:
   format-code:
-    permissions:
-      contents: write
-      security-events: write  # needed for SARIF uploa
-      pull-requests: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
