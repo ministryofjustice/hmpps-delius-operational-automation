@@ -1,4 +1,36 @@
+# Oracle Database Backup Workflow
+#
+# This GitHub Actions workflow orchestrates Oracle Database backups across HMPPS environments.
+#
+# Triggered by:
+#   - Manual workflow dispatch (GitHub UI)
+#   - Scheduled calls via workflow_call from other workflows
+#   - Repository dispatch events (success/failure notifications)
+#
+# Key Features:
+#   - Supports multiple backup types: daily, weekly, archivelog
+#   - Targets both primary and standby databases (delius_core, delius_mis, boe, dsd)
+#   - Automatic failover: retries on standby if primary backup fails
+#   - S3 backup chunk validation and repair
+#   - RMAN trace debugging support
+#   - Slack notifications for backup status
+#
+# Workflow Steps:
+#   1. Build RMAN target name and prepare backup inputs
+#   2. Execute backup on primary database (via Ansible playbook)
+#   3. If primary fails and fallback enabled, retry on standby
+#   4. Validate S3 backup integrity (optional)
+#   5. Send status notification to Slack and trigger dispatch events
+#
+# Key Variables:
+#   - ANSIBLE_AWS_SSM_BUCKET_NAME: S3 bucket for Ansible SSM parameters (from GitHub vars)
+#   - Uses AWS SSM for secure credential/parameter retrieval
+#   - Supports verbose output levels (-v to -vvvv) for troubleshooting
+#
 name: "Oracle: Backup"
+
+
+
 run-name: "Oracle: ${{ github.event_name == 'workflow_dispatch' && format('{0}_{1}_{2}', github.event.inputs.TargetEnvironment, github.event.inputs.Period, github.event.inputs.TargetHost) || 'iterative_call_for' }}_database_backup"
 on:
   workflow_dispatch:
