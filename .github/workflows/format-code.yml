@@ -17,7 +17,15 @@ jobs:
         with:
           ignore_files: "README.md"
 
-
+      - name: Debug Git branch
+        run: |
+          echo "GITHUB_REF: $GITHUB_REF"
+          echo "GITHUB_HEAD_REF: $GITHUB_HEAD_REF"
+          echo "GITHUB_BASE_REF: $GITHUB_BASE_REF"
+          echo "Current Git branch:"
+          git branch --show-current
+          echo "Remote branches:"
+          git branch -r
       # - name: Diagnose GraphQL permissions
       #   env:
       #     GH_TOKEN: ${{ github.token }}
