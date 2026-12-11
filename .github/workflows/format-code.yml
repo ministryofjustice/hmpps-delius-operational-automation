@@ -20,6 +20,21 @@ jobs:
         uses: ministryofjustice/modernisation-platform-github-actions/format-code@63cbaa1433a76ff95f7433b7454915b928c1b955 # v5.0.0
         with:
           ignore_files: "README.md"
+      
+      - name: Diagnose GitHub token
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Actor: $GITHUB_ACTOR"
+          echo "Event: $GITHUB_EVENT_NAME"
+
+          echo "Authenticated identity:"
+          gh api user --jq '{login: .login, type: .type}'
+
+          echo "Repository access:"
+          gh api repos/$GITHUB_REPOSITORY \
+            --jq '{full_name: .full_name, permissions: .permissions}'
 
       - name: Run Signed Commit Action
         uses: ministryofjustice/modernisation-platform-github-actions/signed-commit@63cbaa1433a76ff95f7433b7454915b928c1b955 # v5.0.0
