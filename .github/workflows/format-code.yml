@@ -20,7 +20,26 @@ jobs:
       #   uses: ministryofjustice/modernisation-platform-github-actions/format-code@63cbaa1433a76ff95f7433b7454915b928c1b955 # v5.0.0
       #   with:
       #     ignore_files: "README.md"
+      - name: Check GitHub write access
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Testing repository contents access"
 
+          gh api repos/$GITHUB_REPOSITORY/contents/README.md \
+            --jq '{name: .name, path: .path}' 
+
+          echo "Testing GraphQL repository access"
+
+          gh api graphql -f query='
+            query {
+              repository(owner: "ministryofjustice", name: "hmpps-delius-operational-automation") {
+                name
+                viewerPermission
+              }
+            }
+          '
+          
       - name: Inspect PR branch
         env:
           GH_TOKEN: ${{ github.token }}
