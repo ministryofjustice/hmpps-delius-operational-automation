@@ -13,6 +13,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.head_ref }}
+      - name: Verify PR branch SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Expected PR branch SHA:"
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_HEAD_REF" \
+            --jq '.object.sha'
 
       - name: Run Format Code Action
         uses: ministryofjustice/modernisation-platform-github-actions/format-code@95a3313033d7a4e8c8c651140b8eec3c93dfeb21 # v6.5.2
