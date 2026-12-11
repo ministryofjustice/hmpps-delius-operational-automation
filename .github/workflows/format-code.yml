@@ -24,6 +24,6 @@ jobs:
       - name: Run Signed Commit Action
         uses: ministryofjustice/modernisation-platform-github-actions/signed-commit@63cbaa1433a76ff95f7433b7454915b928c1b955 # v5.0.0
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          github_token: ${{ github.token }}
           pr_title: "GitHub Actions Code Formatter workflow"
           pr_body: "This pull request includes updates from the GitHub Actions Code Formatter workflow. Please review the changes and merge if everything looks good."
