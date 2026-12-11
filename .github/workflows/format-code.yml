@@ -21,12 +21,17 @@ jobs:
       #   with:
       #     ignore_files: "README.md"
 
-      - name: Check GitHub token permissions
+      - name: Inspect PR branch
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/$GITHUB_REPOSITORY/actions/permissions/workflow \
-            --jq '{default_workflow_permissions, can_approve_pull_request_reviews}'
+          echo "Base repository: $GITHUB_REPOSITORY"
+          echo "PR head repository: ${{ github.event.pull_request.head.repo.full_name }}"
+          echo "PR head branch: $GITHUB_HEAD_REF"
+          echo "PR base branch: ${{ github.event.pull_request.base.ref }}"
+
+          gh api "repos/$GITHUB_REPOSITORY/branches/$GITHUB_HEAD_REF" \
+            --jq '{name: .name, protected: .protected}' || true
 
       - name: Test GitHub repository write access
         env:
