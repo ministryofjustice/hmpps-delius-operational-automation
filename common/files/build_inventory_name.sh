@@ -2,7 +2,7 @@
 
 normalize_environment_name() {
   local environment_name="$1"
-  local environment_transform='s/dev/development_dev/;s/test/test_test/;s/training/test_training/;s/stage/preproduction_stage/;s/-preprod$/_preproduction_preprod/;s/-prod/_production_prod/;s/-/_/g'
+  local environment_transform='s/dev/development_dev/;s/test/test_test/;s/training/training_production_training/;s/stage/preproduction_stage/;s/-preprod$/_preproduction_preprod/;s/-prod/_production_prod/;s/-/_/g'
 
   echo "$environment_name" | sed "$environment_transform"
 }
