@@ -19,6 +19,10 @@ on:
     - cron: '0 23 * * 6' # Midnight BST Runs (Sun)
     - cron: '0 0 * * 1-6' # Midnight GMT Runs (Mon-Sat)
     - cron: '0 23 * * 0-5' # Midnight BST Runs (Mon-Sat)
+    - cron: '45 11 * * 1,2,4,5'
+    - cron: '45 10 * * 1,2,4,5'
+    - cron: '45 11 * * 3'
+    - cron: '45 10 * * 3'
 
 jobs:
   prepare-run-matrix:
