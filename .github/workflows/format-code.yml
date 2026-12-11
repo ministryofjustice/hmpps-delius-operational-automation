@@ -3,7 +3,10 @@ on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
 
-permissions: read-all
+permissions:
+  contents: write
+  security-events: write  # needed for SARIF uploa
+  pull-requests: write
   
 jobs:
   format-code:
