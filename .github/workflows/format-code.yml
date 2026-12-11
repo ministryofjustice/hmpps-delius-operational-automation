@@ -16,11 +16,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Run Format Code Action
-        uses: ministryofjustice/modernisation-platform-github-actions/format-code@63cbaa1433a76ff95f7433b7454915b928c1b955 # v5.0.0
-        with:
-          ignore_files: "README.md"
+      # - name: Run Format Code Action
+      #   uses: ministryofjustice/modernisation-platform-github-actions/format-code@63cbaa1433a76ff95f7433b7454915b928c1b955 # v5.0.0
+      #   with:
+      #     ignore_files: "README.md"
 
+      - name: Check token permissions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -sI \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            https://api.github.com/repos/$GITHUB_REPOSITORY \
+            | grep -i 'x-accepted-github-permissions'
+      
       - name: Test GraphQL authentication
         env:
           GH_TOKEN: ${{ github.token }}
