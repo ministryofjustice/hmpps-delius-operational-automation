@@ -20,6 +20,25 @@ jobs:
         uses: ministryofjustice/modernisation-platform-github-actions/format-code@63cbaa1433a76ff95f7433b7454915b928c1b955 # v5.0.0
         with:
           ignore_files: "README.md"
+
+      - name: Test GraphQL authentication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -s -X POST \
+            -H "Authorization: bearer $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d '{"query":"query { viewer { login } }"}' \
+            https://api.github.com/graphql | jq .
+
+      - name: Check GitHub token repository access
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Checking repository access"
+
+          gh api repos/$GITHUB_REPOSITORY \
+            --jq '{full_name: .full_name, permissions: .permissions}'
       
       - name: Diagnose GitHub token
         env:
