@@ -21,6 +21,29 @@ jobs:
       #   with:
       #     ignore_files: "README.md"
 
+      - name: Check GitHub token permissions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/$GITHUB_REPOSITORY/actions/permissions/workflow \
+            --jq '{default_workflow_permissions, can_approve_pull_request_reviews}'
+
+      - name: Test GitHub repository write access
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Testing branch access..."
+
+          gh api repos/$GITHUB_REPOSITORY/branches/$GITHUB_HEAD_REF \
+            --jq '{name: .name, protected: .protected}'
+
+      - name: Check GitHub App installation permission
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api installation/repositories \
+          --jq '.repositories[] | select(.full_name == env.GITHUB_REPOSITORY) | {full_name, permissions}'
+
       - name: Check token permissions
         env:
           GH_TOKEN: ${{ github.token }}
