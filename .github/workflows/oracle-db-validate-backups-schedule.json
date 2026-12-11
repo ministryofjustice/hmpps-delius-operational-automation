@@ -99,6 +99,6 @@
         "TargetEnvironment":"delius-mis-prod",
         "TargetHost":"dsd_standbydb1",
         "CronSchedule":"00 18 * * SAT",
-        "Comment": "Specify validation times using Europe/London timezone (not UTC). DST will be automatically handled."
+        "Comment": "Specify validation times using Europe/London timezone (not UTC) DST will be automatically handled."
     }
 ]
