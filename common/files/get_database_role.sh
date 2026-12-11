@@ -1,4 +1,7 @@
 #!/bin/bash
+#
+# Get the Current Database Role
+#
 
 . ~/.bash_profile
 
