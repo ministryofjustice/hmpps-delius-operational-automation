@@ -13,9 +13,83 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.head_ref }}
+
+      - name: Test GraphQL createCommitOnBranch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          REPOSITORY="$GITHUB_REPOSITORY"
+          BRANCH="$GITHUB_HEAD_REF"
+
+          echo "===== Testing GraphQL commit ====="
+          echo "Repository: $REPOSITORY"
+          echo "Branch: $BRANCH"
+
+          # Get the actual HEAD SHA of the PR branch
+          COMMIT_OID=$(gh api \
+            "repos/$REPOSITORY/git/ref/heads/$BRANCH" \
+            --jq '.object.sha')
+
+          echo "Expected HEAD: $COMMIT_OID"
+
+          # Create a harmless test file
+          CONTENT="GraphQL commit test: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          CONTENT_BASE64=$(printf '%s' "$CONTENT" | base64 -w 0)
+
+          # Construct GraphQL mutation
+          jq -n \
+            --arg repository "$REPOSITORY" \
+            --arg branch "$BRANCH" \
+            --arg oid "$COMMIT_OID" \
+            --arg content "$CONTENT_BASE64" \
+            '{
+              query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+              variables: {
+                input: {
+                  branch: {
+                    repositoryNameWithOwner: $repository,
+                    branchName: $branch
+                  },
+                  message: {
+                    headline: "Test GraphQL createCommitOnBranch"
+                  },
+                  fileChanges: {
+                    additions: [{
+                      path: "graphql-commit-test.txt",
+                      contents: $content
+                    }]
+                  },
+                  expectedHeadOid: $oid
+                }
+              }
+            }' > mutation.json
+
+          # Execute GraphQL mutation
+          RESPONSE=$(curl -sS \
+            -X POST \
+            -H "Authorization: bearer $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data @mutation.json \
+            https://api.github.com/graphql)
+
+          echo "===== GraphQL response ====="
+          echo "$RESPONSE" | jq .
+
+          COMMIT_OID=$(echo "$RESPONSE" | jq -r \
+            '.data.createCommitOnBranch.commit.oid // empty')
+
+          if [ -n "$COMMIT_OID" ]; then
+            echo "SUCCESS: Commit created: $COMMIT_OID"
+          else
+            echo "FAILED: GraphQL commit could not be created"
+            exit 1
+          fi
+
       - name: Verify PR branch SHA
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "Expected PR branch SHA:"
           gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_HEAD_REF" \
@@ -65,7 +139,7 @@ jobs:
 
       - name: Diagnose GitHub GraphQL permissions
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "===== Checking GraphQL permissions ====="
 
@@ -77,7 +151,7 @@ jobs:
 
       # - name: Check GitHub write access
       #   env:
-      #     GH_TOKEN: ${{ github.token }}
+      #     GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       #   run: |
       #     echo "Testing repository contents access"
 
@@ -169,6 +243,6 @@ jobs:
       - name: Run Signed Commit Action
         uses: ministryofjustice/modernisation-platform-github-actions/signed-commit@95a3313033d7a4e8c8c651140b8eec3c93dfeb21 # v6.5.2
         with:
-          github_token: ${{ github.token }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           pr_title: "GitHub Actions Code Formatter workflow"
           pr_body: "This pull request includes updates from the GitHub Actions Code Formatter workflow. Please review the changes and merge if everything looks good."
