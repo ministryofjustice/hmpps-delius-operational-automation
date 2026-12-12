@@ -3,25 +3,245 @@ on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
 
-permissions: read-all
+permissions: write-all
   
 jobs:
   format-code:
-    permissions:
-      contents: write
-      security-events: write  # needed for SARIF upload
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.head_ref }}
+
+      # - name: Test GraphQL createCommitOnBranch
+      #   env:
+      #     GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      #   run: |
+      #     set -euo pipefail
+
+      #     REPOSITORY="$GITHUB_REPOSITORY"
+      #     BRANCH="$GITHUB_HEAD_REF"
+
+      #     echo "===== Testing GraphQL commit ====="
+      #     echo "Repository: $REPOSITORY"
+      #     echo "Branch: $BRANCH"
+
+      #     # Get the actual HEAD SHA of the PR branch
+      #     COMMIT_OID=$(gh api \
+      #       "repos/$REPOSITORY/git/ref/heads/$BRANCH" \
+      #       --jq '.object.sha')
+
+      #     echo "Expected HEAD: $COMMIT_OID"
+
+      #     # Create a harmless test file
+      #     CONTENT="GraphQL commit test: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      #     CONTENT_BASE64=$(printf '%s' "$CONTENT" | base64 -w 0)
+
+      #     # Construct GraphQL mutation
+      #     jq -n \
+      #       --arg repository "$REPOSITORY" \
+      #       --arg branch "$BRANCH" \
+      #       --arg oid "$COMMIT_OID" \
+      #       --arg content "$CONTENT_BASE64" \
+      #       '{
+      #         query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+      #         variables: {
+      #           input: {
+      #             branch: {
+      #               repositoryNameWithOwner: $repository,
+      #               branchName: $branch
+      #             },
+      #             message: {
+      #               headline: "Test GraphQL createCommitOnBranch"
+      #             },
+      #             fileChanges: {
+      #               additions: [{
+      #                 path: "graphql-commit-test.txt",
+      #                 contents: $content
+      #               }]
+      #             },
+      #             expectedHeadOid: $oid
+      #           }
+      #         }
+      #       }' > mutation.json
+
+      #     # Execute GraphQL mutation
+      #     RESPONSE=$(curl -sS \
+      #       -X POST \
+      #       -H "Authorization: bearer $GH_TOKEN" \
+      #       -H "Content-Type: application/json" \
+      #       --data @mutation.json \
+      #       https://api.github.com/graphql)
+
+      #     echo "===== GraphQL response ====="
+      #     echo "$RESPONSE" | jq .
+
+      #     COMMIT_OID=$(echo "$RESPONSE" | jq -r \
+      #       '.data.createCommitOnBranch.commit.oid // empty')
+
+      #     if [ -n "$COMMIT_OID" ]; then
+      #       echo "SUCCESS: Commit created: $COMMIT_OID"
+      #     else
+      #       echo "FAILED: GraphQL commit could not be created"
+      #       exit 1
+      #     fi
+
+      # - name: Verify PR branch SHA
+      #   env:
+      #     GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      #   run: |
+      #     echo "Expected PR branch SHA:"
+      #     gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_HEAD_REF" \
+      #       --jq '.object.sha'
 
       - name: Run Format Code Action
-        uses: ministryofjustice/modernisation-platform-github-actions/format-code@63cbaa1433a76ff95f7433b7454915b928c1b955 # v5.0.0
+        uses: ministryofjustice/modernisation-platform-github-actions/format-code@95a3313033d7a4e8c8c651140b8eec3c93dfeb21 # v6.5.2
         with:
           ignore_files: "README.md"
 
+      # - name: Debug Git branch
+      #   run: |
+      #     echo "GITHUB_REF: $GITHUB_REF"
+      #     echo "GITHUB_HEAD_REF: $GITHUB_HEAD_REF"
+      #     echo "GITHUB_BASE_REF: $GITHUB_BASE_REF"
+      #     echo "Current Git branch:"
+      #     git branch --show-current
+      #     echo "Remote branches:"
+      #     git branch -r
+
+      # - name: Verify PR commit target
+      #   run: |
+      #     echo "Repository: $GITHUB_REPOSITORY"
+      #     echo "Branch: $GITHUB_HEAD_REF"
+      #     echo "Current commit: $(git rev-parse HEAD)"
+      #     echo "Remote branch commit:"
+      #     git ls-remote origin "refs/heads/$GITHUB_HEAD_REF"
+      # - name: Diagnose GraphQL permissions
+      #   env:
+      #     GH_TOKEN: ${{ github.token }}
+      #   run: |
+      #     gh api graphql -f query='
+      #       query {
+      #         viewer {
+      #           login
+      #         }
+      #         repository(owner: "ministryofjustice", name: "hmpps-delius-operational-automation") {
+      #           id
+      #           name
+      #           viewerPermission
+      #           defaultBranchRef {
+      #             name
+      #           }
+      #         }
+      #       }
+      #     '
+
+      # - name: Diagnose GitHub GraphQL permissions
+      #   env:
+      #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      #   run: |
+      #     echo "===== Checking GraphQL permissions ====="
+
+      #     curl -s -X POST \
+      #       -H "Authorization: bearer $GITHUB_TOKEN" \
+      #       -H "Content-Type: application/json" \
+      #       -d '{"query":"query { viewer { login } repository(owner: \"ministryofjustice\", name: \"hmpps-delius-operational-automation\") { name viewerPermission } }"}' \
+      #       https://api.github.com/graphql | jq .
+
+      # - name: Check GitHub write access
+      #   env:
+      #     GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      #   run: |
+      #     echo "Testing repository contents access"
+
+      #     gh api repos/$GITHUB_REPOSITORY/contents/README.md \
+      #       --jq '{name: .name, path: .path}' 
+
+      #     echo "Testing GraphQL repository access"
+
+      #     gh api graphql -f query='
+      #       query {
+      #         repository(owner: "ministryofjustice", name: "hmpps-delius-operational-automation") {
+      #           name
+      #           viewerPermission
+      #         }
+      #       }
+      #     '
+
+      # - name: Inspect PR branch
+      #   env:
+      #     GH_TOKEN: ${{ github.token }}
+      #   run: |
+      #     echo "Base repository: $GITHUB_REPOSITORY"
+      #     echo "PR head repository: ${{ github.event.pull_request.head.repo.full_name }}"
+      #     echo "PR head branch: $GITHUB_HEAD_REF"
+      #     echo "PR base branch: ${{ github.event.pull_request.base.ref }}"
+
+      #     gh api "repos/$GITHUB_REPOSITORY/branches/$GITHUB_HEAD_REF" \
+      #       --jq '{name: .name, protected: .protected}' || true
+
+      # - name: Test GitHub repository write access
+      #   env:
+      #     GH_TOKEN: ${{ github.token }}
+      #   run: |
+      #     echo "Testing branch access..."
+
+      #     gh api repos/$GITHUB_REPOSITORY/branches/$GITHUB_HEAD_REF \
+      #       --jq '{name: .name, protected: .protected}'
+
+      # - name: Check GitHub App installation permission
+      #   env:
+      #     GH_TOKEN: ${{ github.token }}
+      #   run: |
+      #     gh api installation/repositories \
+      #     --jq '.repositories[] | select(.full_name == env.GITHUB_REPOSITORY) | {full_name, permissions}'
+
+      # - name: Check token permissions
+      #   env:
+      #     GH_TOKEN: ${{ github.token }}
+      #   run: |
+      #     curl -sI \
+      #       -H "Authorization: Bearer $GH_TOKEN" \
+      #       https://api.github.com/repos/$GITHUB_REPOSITORY \
+      #       | grep -i 'x-accepted-github-permissions'
+      
+      # - name: Test GraphQL authentication
+      #   env:
+      #     GH_TOKEN: ${{ github.token }}
+      #   run: |
+      #     curl -s -X POST \
+      #       -H "Authorization: bearer $GH_TOKEN" \
+      #       -H "Content-Type: application/json" \
+      #       -d '{"query":"query { viewer { login } }"}' \
+      #       https://api.github.com/graphql | jq .
+
+      # - name: Check GitHub token repository access
+      #   env:
+      #     GH_TOKEN: ${{ github.token }}
+      #   run: |
+      #     echo "Checking repository access"
+
+      #     gh api repos/$GITHUB_REPOSITORY \
+      #       --jq '{full_name: .full_name, permissions: .permissions}'
+      
+      # - name: Diagnose GitHub token
+      #   env:
+      #     GH_TOKEN: ${{ github.token }}
+      #   run: |
+      #     echo "Repository: $GITHUB_REPOSITORY"
+      #     echo "Actor: $GITHUB_ACTOR"
+      #     echo "Event: $GITHUB_EVENT_NAME"
+
+      #     echo "Authenticated identity:"
+      #     gh api user --jq '{login: .login, type: .type}'
+
+      #     echo "Repository access:"
+      #     gh api repos/$GITHUB_REPOSITORY \
+      #       --jq '{full_name: .full_name, permissions: .permissions}'
+
       - name: Run Signed Commit Action
-        uses: ministryofjustice/modernisation-platform-github-actions/signed-commit@63cbaa1433a76ff95f7433b7454915b928c1b955 # v5.0.0
+        uses: ministryofjustice/modernisation-platform-github-actions/signed-commit@95a3313033d7a4e8c8c651140b8eec3c93dfeb21 # v6.5.2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           pr_title: "GitHub Actions Code Formatter workflow"
