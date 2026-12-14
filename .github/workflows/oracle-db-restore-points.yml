@@ -12,7 +12,7 @@ on:
         options:
           - "dev"
           - "test"
-          - "traing"
+          - "training"
           - "stage"
           - "preprod"
           - "prod"
