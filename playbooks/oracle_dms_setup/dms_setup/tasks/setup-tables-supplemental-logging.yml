@@ -45,6 +45,8 @@
             THEN
               EXECUTE IMMEDIATE 'ALTER TABLE '||d.owner||'.'||d.name||' ADD SUPPLEMENTAL LOG DATA ('||d.log_data||') COLUMNS'; 
               dbms_output.put_line('Supplemental logging for '||d.log_data||' switched on '||d.owner||'.'||d.name);
+              -- We always grant read on a table that we have enabled supplemental log data
+              EXECUTE IMMEDIATE 'GRANT READ ON '||d.owner||'.'||d.name||' TO {{ dms_user | upper }}';
             ELSE
               dbms_output.put_line('Table '||d.owner||'.'||d.name||' does not exist');
             END IF;
