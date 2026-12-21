@@ -100,5 +100,11 @@
         "TargetHost":"dsd_standbydb1",
         "CronSchedule":"00 18 * * SAT",
         "Comment": "Specify validation times using Europe/London timezone (not UTC). DST will be automatically handled."
-    }
+    },
+    {
+        "TargetEnvironment":"delius-core-training",
+        "TargetHost":"delius_primarydb",
+        "CronSchedule":"20 15 * * MON",
+        "Comment": "Specify validation times using Europe/London timezone (not UTC). DST will be automatically handled."
+    },
 ]
