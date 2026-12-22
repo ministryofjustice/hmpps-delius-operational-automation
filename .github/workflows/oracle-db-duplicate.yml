@@ -10,6 +10,7 @@ on:
         options:
           - "delius-core-test"
           - "delius-core-stage"
+          - "delius-core-training"
           - "delius-core-preprod"
           - "delius-core-prod"
           - "delius-mis-stage"
