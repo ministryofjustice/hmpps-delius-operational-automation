@@ -12,6 +12,8 @@ on:
     - cron: '00 17 * * TUE'     # 6pm BST Runs (Tue)
     - cron: '00 18 * * SAT'     # 6pm BST Runs (Sat)
     - cron: '00 17 * * SAT'     # 6pm BST Runs (Sat)
+    - cron: '20 14 * * MON'     # 3.20pm BST Runs (Thu)
+    - cron: '20 15 * * MON'     # 3.20pm GMT Runs (Thu)
 
 jobs:
   prepare-run-matrix:

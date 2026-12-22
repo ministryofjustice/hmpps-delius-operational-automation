@@ -12,7 +12,7 @@ on:
         options:
           - "dev"
           - "test"
-          - "traing"
+          - "training"
           - "stage"
           - "preprod"
           - "prod"
@@ -266,7 +266,8 @@ jobs:
           -e target_dbs=${{ steps.definetargets.outputs.delius_target }} \
           -e "required_action='${{ github.event.inputs.RequiredAction }}'" \
           -e restore_point_name=${{ github.event.inputs.RestorePointName }} \
-          -e restore_date_time=${{ github.event.inputs.RestoreDateTime }}
+          -e restore_date_time=${{ github.event.inputs.RestoreDateTime }} \
+          -e target_environment_name="delius-core-${{ github.event.inputs.TargetEnvironment }}"
           
   oracle-restore-points-mis:
     needs: validate-parameters
