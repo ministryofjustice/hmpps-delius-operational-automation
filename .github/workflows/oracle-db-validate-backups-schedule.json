@@ -106,5 +106,5 @@
         "TargetHost":"delius_primarydb",
         "CronSchedule":"20 15 * * MON",
         "Comment": "Specify validation times using Europe/London timezone (not UTC). DST will be automatically handled."
-    },
+    }
 ]
