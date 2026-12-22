@@ -748,7 +748,7 @@ info "Catalog db     = $CATALOG_DB"
 info "Catalog Schema = $CATALOG_SCHEMA"
 info "Restore Datetime = ${DATETIME}"
 info "Legacy Option  = ${LEGACY_OPTION}"
-info "Environment    = ${ENVIRONMENT_NAME}
+info "Environment    = ${ENVIRONMENT_NAME}"
 [[ "${LOCAL_DISK_BACKUP}" == "TRUE" ]] && info "Local Disk Backup = ENABLED"
 target_db=$(echo "${TARGET_DB}" | tr '[:upper:]' '[:lower:]')
 source_db=$(echo "${SOURCE_DB}" | tr '[:upper:]' '[:lower:]')
