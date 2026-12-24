@@ -324,4 +324,4 @@
       delegate_to: localhost
       become: no
       ignore_errors: true
-      when: switch_integration_services.failed
+      when: switch_integration_services.failed | default(false)
