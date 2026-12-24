@@ -143,6 +143,7 @@ jobs:
             playbooks/mis-artefacts-playbook.yml
             playbooks/delius_users
             playbooks/delius-artefacts-playbook.yml
+            playbooks/deploy_pds_mig_cdc_poc
             playbooks/ansible.cfg
             common
           path: operations
