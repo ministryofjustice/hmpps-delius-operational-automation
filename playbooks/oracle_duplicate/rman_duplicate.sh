@@ -317,6 +317,7 @@ get_source_db_rman_details () {
           and b.db_key=d.db_key(+)
           and d.btype(+) = 'BACKUPSET'
           and b.bs_key=d.btype_key(+)
+          and d.resetlogs_time = (select max(resetlogs_time) from rc_backup_archivelog_details where db_key=d.db_key)
           group by a.dbid,b.bck_type)
       select 'DBID='||dbid,
              'FULL_TIME='||''''||to_char(max(full_time),'${RMANDATEFORMAT}')||'''',
@@ -748,6 +749,7 @@ info "Catalog db     = $CATALOG_DB"
 info "Catalog Schema = $CATALOG_SCHEMA"
 info "Restore Datetime = ${DATETIME}"
 info "Legacy Option  = ${LEGACY_OPTION}"
+info "Environment    = ${ENVIRONMENT_NAME}"
 [[ "${LOCAL_DISK_BACKUP}" == "TRUE" ]] && info "Local Disk Backup = ENABLED"
 target_db=$(echo "${TARGET_DB}" | tr '[:upper:]' '[:lower:]')
 source_db=$(echo "${SOURCE_DB}" | tr '[:upper:]' '[:lower:]')
