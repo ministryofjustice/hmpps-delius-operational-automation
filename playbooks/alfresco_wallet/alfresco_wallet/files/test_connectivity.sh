@@ -8,7 +8,13 @@
 INSTANCEID=$(wget -q -O - http://169.254.169.254/latest/meta-data/instance-id)
 ENVIRONMENT_NAME=$(aws ec2 describe-tags --filters "Name=resource-id,Values=${INSTANCEID}" "Name=key,Values=environment-name"  --query "Tags[].Value" --output text)
 DELIUS_ENVIRONMENT=$(aws ec2 describe-tags --filters "Name=resource-id,Values=${INSTANCEID}" "Name=key,Values=delius-environment"  --query "Tags[].Value" --output text)
-SECRET_ID=${ENVIRONMENT_NAME%-*}-${DELIUS_ENVIRONMENT}-oracle-db-application-passwords
+if [[ "$ENVIRONMENT_NAME" == "delius-core-training-production" ]]
+then
+   # Special case for training
+   SECRET_ID=delius-core-training-production-oracle-db-application-passwords
+else
+   SECRET_ID=${ENVIRONMENT_NAME%-*}-${DELIUS_ENVIRONMENT}-oracle-db-application-passwords
+fi
 DELIUS_APP_SCHEMA_PASSWORD=$(aws secretsmanager get-secret-value --secret-id ${SECRET_ID} --query SecretString --output text| jq -r .delius_app_schema)
 
 . ~/.bash_profile

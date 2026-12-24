@@ -227,11 +227,20 @@
   vars:
     target_host: "{{ duplicate_target }}"
 
-- name: Disable Update of USER_ Table Where Audited Interaction Data to be Preserved
-  include_role: 
-      name: "{{ playbook_dir }}/../delius_audit_replication_schema/delius_audit_replication_schema"
-      tasks_from: disable_user_update.yml
-  when: duplicate_target |  regex_search('.*_delius_primarydb')
+- name: Protect USER_ Table
+  hosts: "{{ duplicate_target }}"
+  gather_facts: no
+  become: yes
+  become_user: oracle
+
+  tasks:
+    - name: Disable Update of USER_ Table Where Audited Interaction Data to be Preserved
+      include_role: 
+          name: "{{ playbook_dir }}/../delius_audit_replication_schema/delius_audit_replication_schema"
+          tasks_from: disable_user_update.yml
+      when: 
+        - duplicate_target |  regex_search('.*_delius_primarydb')
+        - database_primary_sid != 'TRNDA'
 
 - name: Unblock all database sessions
   import_playbook: "{{ playbook_dir | dirname }}/block_sessions/playbook.yml"
@@ -277,9 +286,16 @@
   import_playbook: update-nd-parameters.yml
   when: duplicate_target | regex_search('.*_delius_primarydb')
 
-- name: Set Status of Audited Interaction Replication Jobs
-  script: audited_interaction_scheduler_jobs.sh
-  when: duplicate_target | regex_search('.*_delius_primarydb')
+- name: Configure Audited Interaction Replication Jobs
+  hosts: "{{ duplicate_target }}"
+  gather_facts: no
+  become: yes
+  become_user: oracle
+
+  tasks:
+    - name: Set Status of Audited Interaction Replication Jobs
+      script: audited_interaction_scheduler_jobs.sh
+      when: duplicate_target | regex_search('.*_delius_primarydb')
 
 - name: Re-enable probation integration updates
   hosts: "{{ duplicate_target }}"
@@ -310,4 +326,4 @@
       delegate_to: localhost
       become: no
       ignore_errors: true
-      when: switch_integration_services.failed
+      when: switch_integration_services.failed | default(false)

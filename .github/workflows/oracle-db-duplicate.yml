@@ -8,13 +8,11 @@ on:
         required: true
         type: choice
         options:
-          - "delius-core-test"
           - "delius-core-stage"
+          - "delius-core-training"
           - "delius-core-preprod"
-          - "delius-core-prod"
           - "delius-mis-stage"
           - "delius-mis-preprod"
-          - "delius-mis-prod"
       TargetHost:
         description: "Duplicate to target host"
         required: true
@@ -50,6 +48,7 @@ on:
           - "PREDXB"
           - "PREBXE"
           - "PRDDXB"
+          - "TRNDA"
       S3SourceBucket: 
         description: "Source s3 bucket containing backups"
         type: choice
@@ -62,6 +61,7 @@ on:
           - "delius-core-prod-oracle-db-backups"
           - "eu-west-2-del-pre-prod-oracledb-backups"
           - "eu-west-2-del-prod-oracledb-backups"
+          - "eu-west-2-dt-training-oracledb-backups"
       RestoreDatetime:
         description: Restore datetime from source database, format [YYMMDDHH24MISS] (use the value '0' if you wish to skip duplicate altogether -- development purposes only)
         type: string
