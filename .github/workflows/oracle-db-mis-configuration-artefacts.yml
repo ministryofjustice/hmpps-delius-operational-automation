@@ -59,6 +59,13 @@ on:
         options: 
           - "yes"
           - "no"
+      DeployPDSPOC:
+        description: "Create PDS_MIG_CDC_POC "
+        type: choice
+        default: "no"
+        options: 
+          - "yes"
+          - "no"
       SourceCodeVersion:
         description: "Source version for the  hmpps-delius-operation-automation. Enter a pull request, branch, commit ID, tag, or reference."
         type: string
@@ -174,7 +181,8 @@ jobs:
           -e deploy_dsd=${{ github.event.inputs.DeployDsd }} \
           -e deploy_dfi=${{ github.event.inputs.DeployMisDfi }} \
           -e deploy_dblinks=${{ github.event.inputs.DeployMisDblinks }} \
-          -e deploy_temp_space_management=${{ github.event.inputs.DeployTempSpaceManagement }}
+          -e deploy_temp_space_management=${{ github.event.inputs.DeployTempSpaceManagement }} \
+          -e deploy_pds_poc=${{ github.event.inputs.DeployPDSPOC }}
 
       - name: Run Deploy Users Playbook
         if: ${{ github.event.inputs.DeployUsers == 'yes' }}

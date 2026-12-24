@@ -1,0 +1,60 @@
+---
+
+# The PDS_MIG_CDC_POC schema is for use by the Probation Digital Services team to hold copies of NDMIS_DATA tables
+# which may be used for development.   This schema is only intended for installation 
+
+- name: Get PDS_MIG_CDC_POC password from secrets manager
+  shell: |
+    export PATH=$PATH:/usr/local/bin
+    INSTANCEID=$(wget -q -O - http://169.254.169.254/latest/meta-data/instance-id)
+    ENVIRONMENT_NAME=$(aws ec2 describe-tags --filters "Name=resource-id,Values=${INSTANCEID}" "Name=key,Values=environment-name"  --query "Tags[].Value" --output text)
+    DELIUS_ENVIRONMENT=$(aws ec2 describe-tags --filters "Name=resource-id,Values=${INSTANCEID}" "Name=key,Values=delius-environment"  --query "Tags[].Value" --output text)
+    SECRET_ID=${ENVIRONMENT_NAME%-*}-${DELIUS_ENVIRONMENT}-oracle-mis-db-application-passwords
+    aws secretsmanager get-secret-value --secret-id ${SECRET_ID} --query SecretString --output text| jq -r .pds_mig_cdc_poc
+  register: pds_data_password
+  changed_when: false
+  no_log: true
+
+- name: Create PDS_MIG_CDC_POC database user
+  shell:
+    cmd: |
+      . ~/.bash_profile
+      ORACLE_SID={{ database_primary_sid }}
+      ORAENV_ASK=NO
+      . oraenv > /dev/null;
+      sqlplus -s / as sysdba << EOF
+        WHENEVER SQLERROR EXIT FAILURE
+        SET PAGES 100 HEAD OFF LINES 200 FEED OFF SERVEROUTPUT ON
+
+        DECLARE
+
+          l_username_exists  INTEGER;
+
+        BEGIN
+
+          SELECT COUNT(*)
+          INTO l_username_exists
+          FROM dba_users
+          WHERE username = 'PDS_MIG_CDC_POC';
+
+          IF l_username_exists = 0
+          THEN
+            EXECUTE IMMEDIATE 'CREATE USER PDS_MIG_CDC_POC IDENTIFIED BY "{{ mms_password.stdout}}" DEFAULT TABLESPACE PDS_MIG_CDC_POC_DATA'; 
+            EXECUTE IMMEDIATE 'GRANT CREATE TABLE,CREATE JOB,CREATE VIEW,CREATE PROCEDURE,CREATE SESSION,ANALYZE ANY TO PDS_MIG_CDC_POC';
+            EXECUTE IMMEDIATE 'ALTER USER PDS_MIG_CDC_POC QUOTA UNLIMITED ON PDS_MIG_CDC_POC_DATA';
+            EXECUTE IMMEDIATE 'ALTER USER PDS_MIG_CDC_POC QUOTA UNLIMITED ON PDS_MIG_CDC_POC_IDX';
+            DBMS_OUTPUT.put_line('User PDS_MIG_CDC_POC created');
+          ELSE   
+            DBMS_OUTPUT.put_line('User PDS_MIG_CDC_POC already exists');
+          END IF;
+        
+        END;
+        /
+      EOF
+  register: create_user_plsql
+  changed_when: false
+  failed_when: create_user_plsql.rc != 0
+
+- name: User creation output
+  debug:
+    msg: "{{ create_user_plsql.stdout}}"
