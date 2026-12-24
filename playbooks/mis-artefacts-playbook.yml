@@ -20,3 +20,7 @@
       include_role:
         name: mis_temp_space_management/mis_temp_space_management
       when: deploy_temp_space_management | default('no') == "yes" and (group_names | select('search','mis_primarydb') | list | count > 0)
+
+    - name: Deploy Probation Digital Services POC Schema
+      include_tasks: deploy_pds_mig_cdc_poc/playbook.yml
+      when: (deploy_pds_poc | default('no') == "yes") and (group_names | select('search','mis_primarydb') | list | count > 0)
