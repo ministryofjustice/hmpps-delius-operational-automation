@@ -5,8 +5,8 @@ on:
   # Both schedules will be triggered but only one will be acted on depending
   # on whether it is currently GMT or BST.
   schedule:
-    - cron: '30 12 * * WED'   # 7am GMT Runs (Wed)
-    - cron: '30 11 * * WED'   # 7am BST Runs (Wed)
+    - cron: '30 13 * * WED'   # 7am GMT Runs (Wed)
+    - cron: '30 12 * * WED'   # 7am BST Runs (Wed)
 
 jobs:
   prepare-run-matrix:
