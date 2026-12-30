@@ -1,5 +1,5 @@
 name: "Oracle: Restore Points"
-run-name: "Oracle: ${{ github.event.inputs.TargetEnvironment }}-restore-points"
+run-name: "Oracle: ${{ inputs.TargetEnvironment }}-restore-points"
 on:
   workflow_dispatch:
     inputs:
@@ -69,7 +69,7 @@ on:
         type: string
         default: "main"
 
-# Workflow Call currently only supports flashback of Delius DB, not NDMIS
+# Reusable workflow calls default to Delius databases only.
   workflow_call:
     inputs:
       TargetEnvironment:
@@ -80,13 +80,38 @@ on:
         description: "Include Delius databases?"
         type: string
         default: "yes"
+      IncludeMIS:
+        description: "Include MIS databases?"
+        type: string
+        default: "no"
+      IncludeBOE:
+        description: "Include BOE databases?"
+        type: string
+        default: "no"
+      IncludeDSD:
+        description: "Include DSD databases?"
+        type: string
+        default: "no"
       RequiredAction:
         description: "Select an action to perform against each database."
+        required: true
         type: string
       RestorePointName:
         description: "Name of the restore point to create/drop/restore."
         type: string
         default: ""
+      RestoreDateTime:
+        description: "Date time of the restore point to create."
+        type: string
+        default: ""
+      SourceCodeVersion:
+        description: "Source version for hmpps-delius-operational-automation."
+        type: string
+        default: "main"
+      SourceConfigVersion:
+        description: "Source version for modernisation-platform-configuration-management."
+        type: string
+        default: "main"
 
 env:
   ansible_config: operations/playbooks/ansible.cfg
@@ -108,19 +133,18 @@ jobs:
     continue-on-error: false
     steps:
 
-      - name: Write Workflow Dispatch Summary
-        if: ${{ github.event_name == 'workflow_dispatch' }}
+      - name: Write Input Summary
         env:
-          TARGET_ENVIRONMENT: ${{ github.event.inputs.TargetEnvironment }}
-          INCLUDE_DELIUS: ${{ github.event.inputs.IncludeDelius }}
-          INCLUDE_MIS: ${{ github.event.inputs.IncludeMIS }}
-          INCLUDE_BOE: ${{ github.event.inputs.IncludeBOE }}
-          INCLUDE_DSD: ${{ github.event.inputs.IncludeDSD }}
-          REQUIRED_ACTION: ${{ github.event.inputs.RequiredAction }}
-          RESTORE_POINT_NAME: ${{ github.event.inputs.RestorePointName }}
-          RESTORE_DATE_TIME: ${{ github.event.inputs.RestoreDateTime }}
-          SOURCE_CODE_VERSION: ${{ github.event.inputs.SourceCodeVersion }}
-          SOURCE_CONFIG_VERSION: ${{ github.event.inputs.SourceConfigVersion }}
+          TARGET_ENVIRONMENT: ${{ inputs.TargetEnvironment }}
+          INCLUDE_DELIUS: ${{ inputs.IncludeDelius }}
+          INCLUDE_MIS: ${{ inputs.IncludeMIS }}
+          INCLUDE_BOE: ${{ inputs.IncludeBOE }}
+          INCLUDE_DSD: ${{ inputs.IncludeDSD }}
+          REQUIRED_ACTION: ${{ inputs.RequiredAction }}
+          RESTORE_POINT_NAME: ${{ inputs.RestorePointName }}
+          RESTORE_DATE_TIME: ${{ inputs.RestoreDateTime }}
+          SOURCE_CODE_VERSION: ${{ inputs.SourceCodeVersion }}
+          SOURCE_CONFIG_VERSION: ${{ inputs.SourceConfigVersion }}
         shell: bash
         run: |
           set -euo pipefail
@@ -168,18 +192,18 @@ jobs:
       - name: Output Input Parameters
         shell: bash
         run: |
-          echo -e "IncludeDelius: ${{ github.event.inputs.IncludeDelius }}\n\
-          IncludeMIS: ${{ github.event.inputs.IncludeMIS }}\n\
-          IncludeBOE: ${{ github.event.inputs.IncludeBOE }}\n\
-          IncludeDSD: ${{ github.event.inputs.IncludeDSD }}\n\
-          RequiredAction: ${{ github.event.inputs.RequiredAction }}\n\
-          RestorePointName: ${{ github.event.inputs.RestorePointName }}\n\
-          RestoreDateTime: ${{ github.event.inputs.RestoreDateTime }}\n\
-          SourceCodeVersion: ${{ github.event.inputs.SourceCodeVersion }}\n\
-          SourceConfigVersion: ${{ github.event.inputs.SourceConfigVersion }}"
+          echo -e "IncludeDelius: ${{ inputs.IncludeDelius }}\n\
+          IncludeMIS: ${{ inputs.IncludeMIS }}\n\
+          IncludeBOE: ${{ inputs.IncludeBOE }}\n\
+          IncludeDSD: ${{ inputs.IncludeDSD }}\n\
+          RequiredAction: ${{ inputs.RequiredAction }}\n\
+          RestorePointName: ${{ inputs.RestorePointName }}\n\
+          RestoreDateTime: ${{ inputs.RestoreDateTime }}\n\
+          SourceCodeVersion: ${{ inputs.SourceCodeVersion }}\n\
+          SourceConfigVersion: ${{ inputs.SourceConfigVersion }}"
 
       - name: Check Restore DateTime Input
-        if: ${{ github.event.inputs.RestoreDateTime != '' }}
+        if: ${{ inputs.RestoreDateTime != '' }}
         shell: bash
         run: |
           isDateInvalid()
@@ -210,10 +234,10 @@ jobs:
                   exit 1
               fi
           }
-          isDateInvalid '${{ github.event.inputs.RestoreDateTime }}'
+          isDateInvalid '${{ inputs.RestoreDateTime }}'
 
       - name: Check Parameters
-        if: ${{ github.event.inputs.RestorePointName != '' &&  github.event.inputs.RestoreDateTime != '' &&  github.event.inputs.RequiredAction != 'Create Restore Point' }}
+        if: ${{ inputs.RestorePointName != '' &&  inputs.RestoreDateTime != '' &&  inputs.RequiredAction != 'Create Restore Point' }}
         run: |
           echo "Only Create Restore Point action allowed with both RestoreDateTime and RestorePointName"
           exit 1
@@ -227,7 +251,7 @@ jobs:
             ansible/hosts
             ansible/group_vars
           path: inventory
-          ref: ${{ github.event.inputs.SourceConfigVersion }}
+          ref: ${{ inputs.SourceConfigVersion }}
           fetch-depth: 0
 
       - name: Checkout Helper Script
@@ -238,7 +262,7 @@ jobs:
           sparse-checkout: |
             common/files/build_inventory_name.sh
           path: operations
-          ref: ${{ github.event.inputs.SourceCodeVersion }}
+          ref: ${{ inputs.SourceCodeVersion }}
           fetch-depth: 0
 
       - name: Check MIS Exists In Environment
@@ -248,20 +272,20 @@ jobs:
         run: |
           source "${GITHUB_WORKSPACE}/operations/common/files/build_inventory_name.sh"
 
-          environment_name="$(build_inventory_name "delius-mis-${{ github.event.inputs.TargetEnvironment }}")"
+          environment_name="$(build_inventory_name "delius-mis-${{ inputs.TargetEnvironment }}")"
           # Only required to check if mis_primarydb.yml Ansible inventory group vars file exists
           # to check MIS is in this environment
           if [[ -e group_vars/${environment_name}_mis_primarydb.yml ]]
           then
-            [ "${{ github.event.inputs.IncludeMIS }}" == "yes" ] && mis_targets=${environment_name}_mis_dbs,
-            [ "${{ github.event.inputs.IncludeBOE }}" == "yes" ] && mis_targets=${mis_targets}${environment_name}_boe_dbs,
-            [ "${{ github.event.inputs.IncludeDSD }}" == "yes" ] && mis_targets=${mis_targets}${environment_name}_dsd_dbs
+            [ "${{ inputs.IncludeMIS }}" == "yes" ] && mis_targets=${environment_name}_mis_dbs,
+            [ "${{ inputs.IncludeBOE }}" == "yes" ] && mis_targets=${mis_targets}${environment_name}_boe_dbs,
+            [ "${{ inputs.IncludeDSD }}" == "yes" ] && mis_targets=${mis_targets}${environment_name}_dsd_dbs
           fi
           echo "mis_targets=${mis_targets}" >> $GITHUB_OUTPUT
 
   oracle-restore-points-delius:
     needs: validate-parameters
-    if: ${{ github.event.inputs.IncludeDelius == 'yes' }}
+    if: ${{ inputs.IncludeDelius == 'yes' }}
     environment: ${{ inputs.RequiredAction == 'Flashback to Restore Point' && format('delius-core-{0}', inputs.TargetEnvironment) || format('delius-core-{0}-preapproved', inputs.TargetEnvironment) }}
     runs-on: ubuntu-latest
     container:
@@ -284,7 +308,7 @@ jobs:
             playbooks/ansible.cfg
             common/*
           path: operations
-          ref: ${{ github.event.inputs.SourceCodeVersion }}
+          ref: ${{ inputs.SourceCodeVersion }}
           fetch-depth: 0
 
       - name: Checkout modernisation-platform-configuration-management
@@ -296,7 +320,7 @@ jobs:
             ansible/hosts
             ansible/group_vars
           path: inventory
-          ref: ${{ github.event.inputs.SourceConfigVersion }}
+          ref: ${{ inputs.SourceConfigVersion }}
           fetch-depth: 0
 
       - name: Checkout Ansible Required Roles From modernisation-platform-configuration-management
@@ -309,7 +333,7 @@ jobs:
             ansible/roles/secretsmanager-passwords
             ansible/roles/get-modernisation-platform-facts
           path: roles
-          ref: ${{ github.event.inputs.SourceConfigVersion }}
+          ref: ${{ inputs.SourceConfigVersion }}
           fetch-depth: 0
 
       - name: Define Delius Targets
@@ -318,7 +342,7 @@ jobs:
         run: |
           source "${GITHUB_WORKSPACE}/operations/common/files/build_inventory_name.sh"
 
-          delius_target="$(build_inventory_name "delius-core-${{ github.event.inputs.TargetEnvironment }}" "_delius_dbs")"
+          delius_target="$(build_inventory_name "delius-core-${{ inputs.TargetEnvironment }}" "_delius_dbs")"
           echo "delius_target=${delius_target}" >> $GITHUB_OUTPUT
 
       - name: Configure AWS Credentials
@@ -340,10 +364,10 @@ jobs:
           ln -s $PWD/operations/playbooks/oracle_ha/build-ha $PWD/roles/ansible/roles/build-ha
           $command -i $inventory -e ansible_aws_ssm_bucket_name=${{ vars.ANSIBLE_AWS_SSM_BUCKET_NAME }} \
           -e target_dbs=${{ steps.definetargets.outputs.delius_target }} \
-          -e "required_action='${{ github.event.inputs.RequiredAction }}'" \
-          -e restore_point_name=${{ github.event.inputs.RestorePointName }} \
-          -e restore_date_time=${{ github.event.inputs.RestoreDateTime }} \
-          -e target_environment_name="delius-core-${{ github.event.inputs.TargetEnvironment }}"
+          -e "required_action='${{ inputs.RequiredAction }}'" \
+          -e restore_point_name=${{ inputs.RestorePointName }} \
+          -e restore_date_time=${{ inputs.RestoreDateTime }} \
+          -e target_environment_name="delius-core-${{ inputs.TargetEnvironment }}"
           
   oracle-restore-points-mis:
     needs: validate-parameters
@@ -365,7 +389,7 @@ jobs:
             ansible/hosts
             ansible/group_vars
           path: inventory
-          ref: ${{ github.event.inputs.SourceConfigVersion }}
+          ref: ${{ inputs.SourceConfigVersion }}
           fetch-depth: 0
   
       - name: Checkout hmpps-delius-operation-automation
@@ -381,7 +405,7 @@ jobs:
             playbooks/ansible.cfg
             common/*
           path: operations
-          ref: ${{ github.event.inputs.SourceCodeVersion }}
+          ref: ${{ inputs.SourceCodeVersion }}
           fetch-depth: 0
 
       - name: Checkout Ansible Required Roles From modernisation-platform-configuration-management
@@ -394,7 +418,7 @@ jobs:
             ansible/roles/secretsmanager-passwords
             ansible/roles/get-modernisation-platform-facts
           path: roles
-          ref: ${{ github.event.inputs.SourceConfigVersion }}
+          ref: ${{ inputs.SourceConfigVersion }}
           fetch-depth: 0
 
       - name: Configure AWS Credentials
@@ -416,6 +440,6 @@ jobs:
           ln -s $PWD/operations/playbooks/oracle_ha/build-ha $PWD/roles/ansible/roles/build-ha
           $command -i $inventory -e ansible_aws_ssm_bucket_name=${{ vars.ANSIBLE_AWS_SSM_BUCKET_NAME }} \
           -e target_dbs=${{ needs.validate-parameters.outputs.MisTargets  }} \
-          -e "required_action='${{ github.event.inputs.RequiredAction }}'" \
-          -e restore_point_name=${{ github.event.inputs.RestorePointName }} \
-          -e restore_date_time=${{ github.event.inputs.RestoreDateTime }}
+          -e "required_action='${{ inputs.RequiredAction }}'" \
+          -e restore_point_name=${{ inputs.RestorePointName }} \
+          -e restore_date_time=${{ inputs.RestoreDateTime }}
