@@ -86,6 +86,24 @@ system_privileges:
   - name: ALTER DATABASE LINK
 
 dms_tables:
-  - name: INDX_MGMT_ETL_CONTROL_LOG
-    owner: NDMIS_ABC
+  - name: BUSINESS_INTERACTION
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: D_DRUG_TEST_PROFILE
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: F_COHORT
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: LD_ALIAS
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: LD_CUSTODY_HISTORY
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: LD_REGISTRATION_REVIEW
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: RR_PROBATION_AREA
+    owner: PDS_MIG_CDC_POC
     log_data: ALL
