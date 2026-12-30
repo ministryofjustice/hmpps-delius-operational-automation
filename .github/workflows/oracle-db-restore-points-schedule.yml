@@ -5,8 +5,8 @@ on:
   # Both schedules will be triggered but only one will be acted on depending
   # on whether it is currently GMT or BST.
   schedule:
-    - cron: '0 7 * * 1'   # 7am GMT Runs (Mon)
-    - cron: '0 6 * * 1'   # 7am BST Runs (Mon)
+    - cron: '10 10 * * 1'   # 10:10 GMT Runs (Mon)
+    - cron: '10 09 * * 1'   # 10:10 BST Runs (Mon)
 
 jobs:
   prepare-run-matrix:
@@ -67,10 +67,6 @@ jobs:
       ministryofjustice/hmpps-delius-operational-automation/.github/workflows/oracle-db-restore-points.yml@main
     with:
       TargetEnvironment: ${{ matrix.TargetEnvironment }}
-      IncludeDelius: "yes"
-      IncludeMIS: "no"
-      IncludeBOE: "no"
-      IncludeDSD: "no"
       RequiredAction: "Flashback to Restore Point"
       RestorePointName: ${{ matrix.RestorePointName }}
     secrets: inherit
