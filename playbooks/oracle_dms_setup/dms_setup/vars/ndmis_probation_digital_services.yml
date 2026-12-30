@@ -89,19 +89,61 @@ dms_tables:
   - name: BUSINESS_INTERACTION
     owner: PDS_MIG_CDC_POC
     log_data: ALL
+  - name: D_DATE
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
   - name: D_DRUG_TEST_PROFILE
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: D_EVENT
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: D_OFFENDER
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: D_SECURITY_OFFENDER
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: D_SECURITY_USER
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: D_SENTENCE_COMPONENT
     owner: PDS_MIG_CDC_POC
     log_data: ALL
   - name: F_COHORT
     owner: PDS_MIG_CDC_POC
     log_data: ALL
+  - name: F_CONTACT
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: F_OFFENDER_JOURNEY
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: LD_ADDITIONAL_OFFENCE
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
   - name: LD_ALIAS
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: LD_CONTACT_SPARKS
     owner: PDS_MIG_CDC_POC
     log_data: ALL
   - name: LD_CUSTODY_HISTORY
     owner: PDS_MIG_CDC_POC
     log_data: ALL
+  - name: LD_ORGANISATION
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: LD_REGISTRATION
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
   - name: LD_REGISTRATION_REVIEW
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: LD_STAFF
+    owner: PDS_MIG_CDC_POC
+    log_data: ALL
+  - name: RR_CONTACT_TYPE
     owner: PDS_MIG_CDC_POC
     log_data: ALL
   - name: RR_PROBATION_AREA
