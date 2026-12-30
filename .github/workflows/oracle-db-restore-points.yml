@@ -129,8 +129,8 @@ jobs:
             dev) target_environment_display="🟢 $TARGET_ENVIRONMENT" ;;
             test) target_environment_display="🔵 $TARGET_ENVIRONMENT" ;;
             training) target_environment_display="🟣 $TARGET_ENVIRONMENT" ;;
-            stage) target_environment_display="🟠 $TARGET_ENVIRONMENT" ;;
-            preprod) target_environment_display="🟡 $TARGET_ENVIRONMENT" ;;
+            stage) target_environment_display="🟡 $TARGET_ENVIRONMENT" ;;
+            preprod) target_environment_display="🟠 $TARGET_ENVIRONMENT" ;;
             prod) target_environment_display="🔴 $TARGET_ENVIRONMENT" ;;
             *) target_environment_display="$TARGET_ENVIRONMENT" ;;
           esac
