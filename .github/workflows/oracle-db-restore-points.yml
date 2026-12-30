@@ -69,6 +69,25 @@ on:
         type: string
         default: "main"
 
+# Workflow Call currently only supports flashback of Delius DB, not NDMIS
+  workflow_call:
+    inputs:
+      TargetEnvironment:
+        description: "Target environment"
+        required: true
+        type: string
+      IncludeDelius:
+        description: "Include Delius databases?"
+        type: string
+        default: "yes"
+      RequiredAction:
+        description: "Select an action to perform against each database."
+        type: string
+      RestorePointName:
+        description: "Name of the restore point to create/drop/restore."
+        type: string
+        default: ""
+
 env:
   ansible_config: operations/playbooks/ansible.cfg
   command: ansible-playbook operations/playbooks/oracle_restore_points/playbook.yml

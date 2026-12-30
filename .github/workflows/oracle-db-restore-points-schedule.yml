@@ -67,10 +67,6 @@ jobs:
       ministryofjustice/hmpps-delius-operational-automation/.github/workflows/oracle-db-restore-points.yml@main
     with:
       TargetEnvironment: ${{ matrix.TargetEnvironment }}
-      IncludeDelius: "yes"
-      IncludeMIS: "no"
-      IncludeBOE: "no"
-      IncludeDSD: "no"
       RequiredAction: "Flashback to Restore Point"
       RestorePointName: ${{ matrix.RestorePointName }}
     secrets: inherit
