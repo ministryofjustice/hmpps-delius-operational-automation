@@ -108,6 +108,63 @@ jobs:
     continue-on-error: false
     steps:
 
+      - name: Write Workflow Dispatch Summary
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          TARGET_ENVIRONMENT: ${{ github.event.inputs.TargetEnvironment }}
+          INCLUDE_DELIUS: ${{ github.event.inputs.IncludeDelius }}
+          INCLUDE_MIS: ${{ github.event.inputs.IncludeMIS }}
+          INCLUDE_BOE: ${{ github.event.inputs.IncludeBOE }}
+          INCLUDE_DSD: ${{ github.event.inputs.IncludeDSD }}
+          REQUIRED_ACTION: ${{ github.event.inputs.RequiredAction }}
+          RESTORE_POINT_NAME: ${{ github.event.inputs.RestorePointName }}
+          RESTORE_DATE_TIME: ${{ github.event.inputs.RestoreDateTime }}
+          SOURCE_CODE_VERSION: ${{ github.event.inputs.SourceCodeVersion }}
+          SOURCE_CONFIG_VERSION: ${{ github.event.inputs.SourceConfigVersion }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          case "$TARGET_ENVIRONMENT" in
+            dev) target_environment_display="🟢 $TARGET_ENVIRONMENT" ;;
+            test) target_environment_display="🔵 $TARGET_ENVIRONMENT" ;;
+            training) target_environment_display="🟣 $TARGET_ENVIRONMENT" ;;
+            stage) target_environment_display="🟠 $TARGET_ENVIRONMENT" ;;
+            preprod) target_environment_display="🟡 $TARGET_ENVIRONMENT" ;;
+            prod) target_environment_display="🔴 $TARGET_ENVIRONMENT" ;;
+            *) target_environment_display="$TARGET_ENVIRONMENT" ;;
+          esac
+
+          markdown_cell() {
+            local value="$1"
+            value="${value//$'\r'/ }"
+            value="${value//$'\n'/ }"
+            value="${value//|/\\|}"
+            printf '%s' "$value"
+          }
+
+          {
+            printf '| Input | Value |\n'
+            printf '| --- | --- |\n'
+            printf '| Target environment | %s |\n' "$(markdown_cell "$target_environment_display")"
+            printf '| Include Delius | %s |\n' "$(markdown_cell "$INCLUDE_DELIUS")"
+            printf '| Include MIS | %s |\n' "$(markdown_cell "$INCLUDE_MIS")"
+            printf '| Include BOE | %s |\n' "$(markdown_cell "$INCLUDE_BOE")"
+            printf '| Include DSD | %s |\n' "$(markdown_cell "$INCLUDE_DSD")"
+            printf '| Required action | %s |\n' "$(markdown_cell "$REQUIRED_ACTION")"
+            printf '| Restore point name | %s |\n' "$(markdown_cell "$RESTORE_POINT_NAME")"
+            printf '| Restore date/time | %s |\n' "$(markdown_cell "$RESTORE_DATE_TIME")"
+            printf '| Source code version | %s |\n' "$(markdown_cell "$SOURCE_CODE_VERSION")"
+            printf '| Source config version | %s |\n' "$(markdown_cell "$SOURCE_CONFIG_VERSION")"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$REQUIRED_ACTION" == "Flashback to Restore Point" ]]; then
+            {
+              printf '\n> [!WARNING]\n'
+              printf '> **Potentially destructive action:** Flashing back will revert the selected database to the specified restore point. Verify the target environment and restore point before proceeding.\n'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Output Input Parameters
         shell: bash
         run: |
@@ -205,7 +262,7 @@ jobs:
   oracle-restore-points-delius:
     needs: validate-parameters
     if: ${{ github.event.inputs.IncludeDelius == 'yes' }}
-    environment: delius-core-${{ github.event.inputs.TargetEnvironment }}-preapproved
+    environment: ${{ inputs.RequiredAction == 'Flashback to Restore Point' && format('delius-core-{0}', inputs.TargetEnvironment) || format('delius-core-{0}-preapproved', inputs.TargetEnvironment) }}
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/ministryofjustice/hmpps-delius-operational-automation:0.80.0
@@ -291,7 +348,7 @@ jobs:
   oracle-restore-points-mis:
     needs: validate-parameters
     if: ${{ needs.validate-parameters.outputs.MisTargets != '' }}
-    environment: delius-mis-${{ github.event.inputs.TargetEnvironment }}-preapproved
+    environment: ${{ inputs.RequiredAction == 'Flashback to Restore Point' && format('delius-mis-{0}', inputs.TargetEnvironment) || format('delius-mis-{0}-preapproved', inputs.TargetEnvironment) }}
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/ministryofjustice/hmpps-delius-operational-automation:0.80.0
