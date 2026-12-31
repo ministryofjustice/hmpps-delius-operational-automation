@@ -103,7 +103,58 @@ permissions:
   id-token: write
 
 jobs:
+  summarize-inputs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write Input Summary
+        env:
+          TARGET_ENVIRONMENT: ${{ inputs.TargetEnvironment }}
+          TARGET_HOST: ${{ inputs.TargetHost }}
+          APPLY_MODE: ${{ inputs.ApplyMode }}
+          ORACLE_PATCH_DIRECTORY: ${{ inputs.OraclePatchDirectory }}
+          COMBO_PATCH: ${{ inputs.ComboPatch }}
+          AWS_SNAPSHOT: ${{ inputs.AWSSnapshot }}
+          VERBOSE_OUTPUT: ${{ inputs.VerboseOutput }}
+          SOURCE_CODE_VERSION: ${{ inputs.SourceCodeVersion }}
+          SOURCE_CONFIG_VERSION: ${{ inputs.SourceConfigVersion }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          case "$TARGET_ENVIRONMENT" in
+            *-dev) target_environment_display="🟢 $TARGET_ENVIRONMENT" ;;
+            *-test) target_environment_display="🔵 $TARGET_ENVIRONMENT" ;;
+            *-training) target_environment_display="🟣 $TARGET_ENVIRONMENT" ;;
+            *-stage) target_environment_display="🟡 $TARGET_ENVIRONMENT" ;;
+            *-preprod) target_environment_display="🟠 $TARGET_ENVIRONMENT" ;;
+            *-prod) target_environment_display="🔴 $TARGET_ENVIRONMENT" ;;
+            *) target_environment_display="$TARGET_ENVIRONMENT" ;;
+          esac
+
+          markdown_cell() {
+            local value="$1"
+            value="${value//$'\r'/ }"
+            value="${value//$'\n'/ }"
+            value="${value//|/\\|}"
+            printf '%s' "$value"
+          }
+
+          {
+            printf '| Input | Value |\n'
+            printf '| --- | --- |\n'
+            printf '| Target environment | %s |\n' "$(markdown_cell "$target_environment_display")"
+            printf '| Target host | %s |\n' "$(markdown_cell "$TARGET_HOST")"
+            printf '| Apply mode | %s |\n' "$(markdown_cell "$APPLY_MODE")"
+            printf '| Oracle patch directory | %s |\n' "$(markdown_cell "$ORACLE_PATCH_DIRECTORY")"
+            printf '| Combo patch | %s |\n' "$(markdown_cell "$COMBO_PATCH")"
+            printf '| AWS snapshot | %s |\n' "$(markdown_cell "$AWS_SNAPSHOT")"
+            printf '| Verbose output | %s |\n' "$(markdown_cell "$VERBOSE_OUTPUT")"
+            printf '| Source code version | %s |\n' "$(markdown_cell "$SOURCE_CODE_VERSION")"
+            printf '| Source config version | %s |\n' "$(markdown_cell "$SOURCE_CONFIG_VERSION")"
+          } >> "$GITHUB_STEP_SUMMARY"
+
   deployment:
+    needs: summarize-inputs
     environment: ${{ github.event.inputs.TargetEnvironment }}
     runs-on: ubuntu-latest
     container:
