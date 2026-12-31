@@ -130,6 +130,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       MisTargets: ${{ steps.mis_exists.outputs.mis_targets }}
+      # For reusable calls, github.workflow_ref identifies the caller while job.workflow_ref identifies this workflow.
+      IsReusableCall: ${{ job.workflow_ref != github.workflow_ref }}
     continue-on-error: false
     steps:
 
@@ -286,7 +288,7 @@ jobs:
   oracle-restore-points-delius:
     needs: validate-parameters
     if: ${{ inputs.IncludeDelius == 'yes' }}
-    environment: ${{ inputs.RequiredAction == 'Flashback to Restore Point' && format('delius-core-{0}', inputs.TargetEnvironment) || format('delius-core-{0}-preapproved', inputs.TargetEnvironment) }}
+    environment: ${{ needs.validate-parameters.outputs.IsReusableCall != 'true' && inputs.RequiredAction == 'Flashback to Restore Point' && format('delius-core-{0}', inputs.TargetEnvironment) || format('delius-core-{0}-preapproved', inputs.TargetEnvironment) }}
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/ministryofjustice/hmpps-delius-operational-automation:0.80.0
@@ -372,7 +374,7 @@ jobs:
   oracle-restore-points-mis:
     needs: validate-parameters
     if: ${{ needs.validate-parameters.outputs.MisTargets != '' }}
-    environment: ${{ inputs.RequiredAction == 'Flashback to Restore Point' && format('delius-mis-{0}', inputs.TargetEnvironment) || format('delius-mis-{0}-preapproved', inputs.TargetEnvironment) }}
+    environment: ${{ needs.validate-parameters.outputs.IsReusableCall != 'true' && inputs.RequiredAction == 'Flashback to Restore Point' && format('delius-mis-{0}', inputs.TargetEnvironment) || format('delius-mis-{0}-preapproved', inputs.TargetEnvironment) }}
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/ministryofjustice/hmpps-delius-operational-automation:0.80.0
