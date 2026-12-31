@@ -2,6 +2,6 @@
     {
         "TargetEnvironment":"training",
         "RestorePointName":"TRAINING",
-        "CronSchedule":"20 14 * * THU"
+        "CronSchedule":"20 15 * * THU"
     }
 ]
