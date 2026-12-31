@@ -357,7 +357,12 @@
              execute immediate 'create or replace synonym {{ item.key }}.dbms_workload_repository for delius_user_support.ash_report_wrapper';
              execute immediate 'grant delius_ash_role to {{ item.key }}';
              dbms_output.put_line('Configured {{ item.key }} to run ASH reports');
-          end if;          
+          end if;       
+           -- Grant user access to SELECT ANY DICTIONARY system privilege if enabled for that user
+          if  '{{ 'SELECT_ANY_DICTIONARY' if (item.value.select_any_dictionary | default(false)) else '' }}' = 'SELECT_ANY_DICTIONARY'
+          then            execute immediate 'grant select any dictionary to {{ item.key }}';
+             dbms_output.put_line('Configured {{ item.key }} to SELECT ANY DICTIONARY');
+          end if;         
         exception
         when others then
           raise;
