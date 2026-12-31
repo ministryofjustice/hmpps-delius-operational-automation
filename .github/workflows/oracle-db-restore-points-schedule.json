@@ -2,6 +2,6 @@
     {
         "TargetEnvironment":"delius-core-training",
         "RestorePointName":"TRAINING",
-        "CronSchedule":"30 9 * * THU"
+        "CronSchedule":"50 9 * * THU"
     }
 ]
